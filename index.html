@@ -241,6 +241,21 @@ function setupAC(RR){
   attach('roll-input','find-btn');
   attach('grp-input','grp-add');
 }
+
+function patchA(A){
+  try{
+    const i=A.indexOf('function drawGroup(){'),j=A.indexOf('function tagList');
+    if(i<0||j<i)return A;
+    let g=A.slice(i,j);
+    g=g.replace('c.fillStyle=sub.clr;rr(c,x,by,w,bh,7);c.fill();','c.fillStyle=mixC(sub.clr,"#FFFFFF",.82);rr(c,x,by,w,bh,7);c.fill();c.strokeStyle=mixC(sub.clr,"#FFFFFF",.55);c.lineWidth=1;rr(c,x+.5,by+.5,w-1,bh-1,7);c.stroke();');
+    g=g.replace('const ink=onClr(sub.clr);','const ink=mixC(sub.clr,"#000000",.55);');
+    g=g.replace('c.fillText(R[group[pi]][0][0],cx,cy+.5);','c.fillText(iniOf(pi),cx,cy+.5);');
+    const helpers=`function mixC(a,b,t){const p=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));const x=p(a),y=p(b);return '#'+x.map((v,k)=>Math.round(v*(1-t)+y[k]*t).toString(16).padStart(2,'0')).join('')}
+function iniOf(pi){const parts=R[group[pi]][0].trim().split(/\\s+/);const f=parts[0][0].toUpperCase();const dup=group.some((r,k)=>k!==pi&&R[r][0].trim()[0].toUpperCase()===f);return dup&&parts.length>1?f+parts[parts.length-1][0].toLowerCase():f}
+`;
+    return A.slice(0,i)+helpers+g+A.slice(j);
+  }catch(e){return A}
+}
 async function tryUnlock(pass){
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.s),iterations:ENC.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
@@ -249,7 +264,7 @@ async function tryUnlock(pass){
   const o=JSON.parse(await ds.text());
   document.getElementById('lock').hidden=true;document.querySelector('header').hidden=false;document.querySelector('main').hidden=false;document.querySelector('footer').hidden=false;
   const RR=JSON.parse(o.R);
-  new Function('R','S','META','const BLOCKED=new Set(META.blocked);\n'+o.A)(RR,JSON.parse(o.S),JSON.parse(o.META));
+  new Function('R','S','META','const BLOCKED=new Set(META.blocked);\n'+patchA(o.A))(RR,JSON.parse(o.S),JSON.parse(o.META));
   try{setupAC(RR)}catch(e){}
 }
 async function go(auto){
