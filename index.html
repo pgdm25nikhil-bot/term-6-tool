@@ -194,12 +194,24 @@ async function go(auto){
   const err=document.getElementById('pc-err');err.hidden=true;
   const p=document.getElementById('pc').value.toLowerCase().replace(/[^a-z0-9]/g,'').replace(/(.{4})(?=.)/g,'$1-');
   if(!p)return;
-  try{await tryUnlock(p);try{sessionStorage.setItem('mdi6_pc',p)}catch(e){}}
+  try{await tryUnlock(p);try{localStorage.setItem('mdi6_pc',p)}catch(e){}remember()}
   catch(e){if(!auto){err.textContent='That passcode did not work. Check it with the batch group and try again.';err.hidden=false}}
 }
 document.getElementById('pc-go').addEventListener('click',()=>go(false));
 document.getElementById('pc').addEventListener('keydown',e=>{if(e.key==='Enter')go(false)});
-try{const s=sessionStorage.getItem('mdi6_pc');if(s){document.getElementById('pc').value=s;go(true)}}catch(e){}
+function remember(){
+  try{const last=localStorage.getItem('mdi6_last');if(last){document.getElementById('roll-input').value=last;document.getElementById('find-btn').click()}}catch(e){}
+  try{new MutationObserver(()=>{const t=document.getElementById('my-roll').textContent.trim();if(t){try{localStorage.setItem('mdi6_last',t)}catch(e){}}}).observe(document.getElementById('my-roll'),{childList:true,characterData:true,subtree:true})}catch(e){}
+}
+(async()=>{
+  let p='';
+  try{p=(location.hash||'').slice(1).toLowerCase().replace(/[^a-z0-9]/g,'').replace(/(.{4})(?=.)/g,'$1-')}catch(e){}
+  if(!p){try{p=localStorage.getItem('mdi6_pc')||''}catch(e){}}
+  if(p){
+    try{await tryUnlock(p);try{localStorage.setItem('mdi6_pc',p);if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}remember()}
+    catch(e){try{localStorage.removeItem('mdi6_pc')}catch(x){}}
+  }
+})();
 </script>
 </body>
 </html>
