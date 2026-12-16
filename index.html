@@ -157,6 +157,53 @@ header .wrap{position:relative}
 #lock{margin:min(12vh,90px) auto 24px;width:min(420px,100%)}
 @media (prefers-reduced-motion:no-preference){.tab,.theme-btn{transition:background .12s}}
 </style>
+<style>
+.cal-wrap{display:block}
+.cal-wrap .card{margin:0}
+.cal-wrap .cal-top{margin-bottom:16px}
+.cal-top .cal-title{margin:0 0 4px;font-size:20px}
+.cal-top .sub{margin:0;color:var(--muted)}
+.cal-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12.5px;color:var(--muted);margin:14px 0 0}
+.cal-legend i.c-hol{border-color:var(--good)}.cal-legend i.c-event{border-color:var(--warn)}.cal-legend i.c-exam{border-color:var(--bad)}
+.cal-legend i,.cal-ev i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-2px;border:1px solid var(--line);flex:none}
+.cal-more{margin-top:16px;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.cal-more:hover{border-color:var(--accent)}
+.cal-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cal-more svg{width:16px;height:16px;transition:transform .45s cubic-bezier(.22,.8,.24,1)}
+.cal-more[aria-expanded="true"] svg{transform:rotate(180deg)}
+.cal-hint{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.cal-earlier{height:0;overflow:hidden;opacity:0;transform:translateY(-6px);transition:height .55s cubic-bezier(.22,.8,.24,1),opacity .4s ease,transform .55s cubic-bezier(.22,.8,.24,1);overflow-anchor:none}
+.cal-earlier.open{opacity:1;transform:none}
+.cal-earlier-in{display:grid;gap:16px;padding-bottom:16px}
+.cal-now{display:grid;gap:16px}
+.cal-month{animation:calIn .5s cubic-bezier(.22,.8,.24,1) both}
+.cal-now .cal-month:nth-child(2){animation-delay:.07s}.cal-now .cal-month:nth-child(3){animation-delay:.14s}
+@keyframes calIn{from{opacity:0;transform:translateY(12px)}}
+.cal-mh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 12px;font-size:18px}
+.cal-mh small{font-size:12.5px;font-weight:500;color:var(--muted)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal-dow{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;padding:2px 0 4px}
+.cal-d{min-width:0;min-height:66px;padding:6px 7px;border-radius:9px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums}
+.cal-d .n{font-size:13px;font-weight:700}
+.cal-d .t{font-size:10.5px;line-height:1.25;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cal-blank{border:0;background:transparent}
+.c-class{background:var(--surface)}
+.c-hol{background:var(--good-soft);color:var(--good);border-color:transparent}
+.c-event{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.c-exam{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.c-wk{background:var(--surface2);color:var(--muted);border-color:transparent}
+.c-none{background:transparent;color:var(--muted);opacity:.5}
+.cal-d.today{box-shadow:inset 0 0 0 2px var(--accent)}
+.cal-d.today.c-class .t{color:var(--accent)}
+.cal-ev{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:8px;font-size:13.5px}
+.cal-ev li{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.cal-ev li i{margin-right:0;transform:translateY(1px)}
+.cal-ev b{white-space:nowrap}
+.cal-ev span{color:var(--muted)}
+.cal-ev i.c-hol{background:var(--good)}.cal-ev i.c-event{background:var(--warn)}.cal-ev i.c-exam{background:var(--bad)}.cal-ev i.c-class{background:var(--accent)}
+@media (max-width:560px){.cal-grid{gap:3px}.cal-d{min-height:40px;padding:4px 5px;border-radius:7px}.cal-d .t{display:none}.cal-d .n{font-size:12px}.cal-mh{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.cal-earlier,.cal-month,.cal-more svg{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
 <div id="lock"><h2>Batch passcode</h2><p>This hub lists student names and electives. Enter the passcode shared in the batch group to open it.</p>
@@ -171,6 +218,7 @@ header .wrap{position:relative}
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="t-my" aria-selected="true" aria-controls="pane-my" data-tab="my"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>My Schedule</button>
       <button class="tab" role="tab" id="t-grp" aria-selected="false" aria-controls="pane-grp" data-tab="grp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14c3 0 5 2 5 5"/></svg>Group</button>
+      <button class="tab" role="tab" id="t-cal" aria-selected="false" aria-controls="pane-cal" data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
     </div>
   </div>
 </header>
@@ -228,6 +276,7 @@ header .wrap{position:relative}
       <div id="grp-free"></div>
     </div>
   </section>
+  <section class="pane" id="pane-cal" role="tabpanel" aria-labelledby="t-cal" hidden></section>
 </main>
 
 <footer class="wrap" hidden>
@@ -406,6 +455,7 @@ function hatchEmpty(c,keys){
 `;
   }catch(e){return A}
 }
+function patchC(A){return A+"\n;("+"(function calInit(){\n  const pane=document.getElementById('pane-cal');if(!pane)return;\n  const MN=['January','February','March'],MS=['Jan','Feb','Mar'],DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];\n  const MONTHS=[[2027,0],[2027,1],[2027,2]];\n  const ymd=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();\n  const toD=k=>new Date(Math.floor(k/10000),Math.floor(k/100)%100-1,k%100);\n  const fmt=k=>{const d=toD(k);return DN[d.getDay()]+' '+d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]};\n  const S=+META.start,E=+META.end,BL=new Set((META.blocked||[]).map(Number));\n  const MK=(META.markers||[]).map(m=>({a:+m[0],b:+m[1],label:m[2],note:m[3]}));\n  const kindOf=l=>{l=l.toLowerCase();return l.includes('exam')?'exam':l.includes('holiday')?'hol':'event'};\n  const short=l=>l.split(' - ')[0].replace(/^End Term Exams$/,'End-term exams');\n  const esc=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\n  function info(d){const k=ymd(d),w=d.getDay(),m=MK.find(x=>k>=x.a&&k<x.b);\n    if(m)return{cls:kindOf(m.label),tag:short(m.label),title:m.label};\n    if(w===0||w===6)return{cls:'wk',title:'Weekend'};\n    if(BL.has(k))return{cls:'event',tag:'No classes',title:'No classes'};\n    if(k>=S&&k<=E)return{cls:'class',title:'Class day'};\n    return{cls:'none',title:'After Term VI'}}\n  function month(y,m,todayK){\n    const n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7;let cells='',cd=0;\n    for(let i=0;i<off;i++)cells+='<div class=\"cal-d cal-blank\"></div>';\n    for(let d=1;d<=n;d++){const dt=new Date(y,m,d),f=info(dt),k=ymd(dt),t=k===todayK;if(f.cls==='class')cd++;\n      cells+='<div class=\"cal-d c-'+f.cls+(t?' today':'')+'\" title=\"'+esc(fmt(k)+': '+f.title)+'\"><span class=\"n\">'+d+'</span>'+(f.tag?'<span class=\"t\">'+esc(f.tag)+'</span>':t?'<span class=\"t\">Today</span>':'')+'</div>'}\n    const ms=y*10000+(m+1)*100+1,me=y*10000+(m+1)*100+n,ev=[];\n    MK.forEach(x=>{const last=ymd(new Date(toD(x.b).getTime()-864e5));if(x.a<=me&&last>=ms)ev.push({k:x.a,cls:kindOf(x.label),when:x.a===last?fmt(x.a):fmt(x.a)+' to '+fmt(last),what:x.label})});\n    if(E>=ms&&E<=me)ev.push({k:E,cls:'class',when:fmt(E),what:'Last day of Term VI classes'});\n    ev.sort((a,b)=>a.k-b.k);\n    return '<div class=\"card cal-month\"><h3 class=\"cal-mh\">'+MN[m]+' '+y+'<small>'+(cd?cd+' class days':'No class days')+'</small></h3><div class=\"cal-grid\">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<div class=\"cal-dow\">'+x+'</div>').join('')+cells+'</div>'+(ev.length?'<ul class=\"cal-ev\">'+ev.map(e=>'<li><i class=\"c-'+e.cls+'\"></i><b>'+esc(e.when)+'</b><span>'+esc(e.what)+'</span></li>').join('')+'</ul>':'')+'</div>'}\n  function render(){\n    const now=window.__calToday?new Date(window.__calToday):new Date(),todayK=ymd(now);\n    const idx=(now.getFullYear()===2027&&now.getMonth()>=1&&now.getMonth()<=2)?now.getMonth():0;\n    const head='<div class=\"card cal-top\"><h2 class=\"cal-title\">Term VI academic calendar</h2><p class=\"sub\">January to March 2027. Classes end Fri 26 Feb; end-term exams run 1 to 7 Mar.</p><div class=\"cal-legend\"><span><i class=\"c-class\"></i>Class day</span><span><i class=\"c-hol\"></i>College holiday</span><span><i class=\"c-event\"></i>No classes (event)</span><span><i class=\"c-exam\"></i>End-term exams</span><span><i class=\"c-wk\"></i>Weekend</span></div>'+(idx?'<button class=\"cal-more\" id=\"cal-more\" aria-expanded=\"false\" aria-controls=\"cal-earlier\"><span>Show full term</span><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><p class=\"cal-hint\">Showing '+MN.slice(idx).join(' and ')+'. '+MS.slice(0,idx).join(' and ')+' '+(idx>1?'are':'is')+' tucked away above.</p>':'')+'</div>';\n    const earlier=MONTHS.slice(0,idx).map(([y,m])=>month(y,m,todayK)).join(''),cur=MONTHS.slice(idx).map(([y,m])=>month(y,m,todayK)).join('');\n    pane.innerHTML='<div class=\"cal-wrap\">'+head+'<div class=\"cal-earlier\" id=\"cal-earlier\" aria-hidden=\"true\"><div class=\"cal-earlier-in\">'+earlier+'</div></div><div class=\"cal-now\">'+cur+'</div></div>';\n    if(!idx){const z=document.getElementById('cal-earlier');z&&z.remove()}const btn=document.getElementById('cal-more');if(!btn)return;\n    btn.addEventListener('click',()=>{const ea=document.getElementById('cal-earlier'),open=!ea.classList.contains('open');\n      const hh=ea.scrollHeight;if(!open){ea.style.height=hh+'px';void ea.offsetHeight}ea.classList.toggle('open',open);ea.style.height=open?hh+'px':'0px';if(open&&matchMedia('(prefers-reduced-motion: reduce)').matches)ea.style.height='auto';if(open)ea.addEventListener('transitionend',function te(ev){if(ev.propertyName==='height'){ea.style.height='auto';ea.removeEventListener('transitionend',te)}});ea.setAttribute('aria-hidden',String(!open));btn.setAttribute('aria-expanded',String(open));\n      btn.querySelector('span').textContent=open?'Show from this month':'Show full term';\n      const h=pane.querySelector('.cal-hint');if(h)h.hidden=open;\n      if(open){ea.querySelectorAll('.cal-month').forEach((c,i)=>{c.style.animation='none';void c.offsetWidth;c.style.animation='';c.style.animationDelay=(i*0.07+0.08)+'s'});\n        setTimeout(()=>ea.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),60)}})}\n  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{const on=b.dataset.tab==='cal';pane.hidden=!on;if(on)render()}));\n})"+")();\n"}
 async function tryUnlock(pass){
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.s),iterations:ENC.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
@@ -414,7 +464,7 @@ async function tryUnlock(pass){
   const o=JSON.parse(await ds.text());
   document.getElementById('lock').hidden=true;document.querySelector('header').hidden=false;document.querySelector('main').hidden=false;document.querySelector('footer').hidden=false;
   const RR=JSON.parse(o.R);
-  new Function('R','S','META','const BLOCKED=new Set(META.blocked);\n'+patchB(patchA(o.A)))(RR,JSON.parse(o.S),JSON.parse(o.META));
+  new Function('R','S','META','const BLOCKED=new Set(META.blocked);\n'+patchC(patchB(patchA(o.A))))(RR,JSON.parse(o.S),JSON.parse(o.META));
   try{setupAC(RR)}catch(e){}try{setupExtras()}catch(e){}
 }
 async function go(auto){
