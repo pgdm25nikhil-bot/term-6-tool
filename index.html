@@ -379,6 +379,10 @@ function patchB(A){
       g=rep(g,'rr(c,x+.5,by+.5,w-1,bh-1,7);c.stroke();','rr(c,x+.5,by+.5,w-1,bh-1,7);c.stroke();c.save();rr(c,x,by,w,bh,7);c.clip();c.fillStyle=sub.clr;c.fillRect(x,by,4,bh);c.restore();');
       return g});
     return A+`
+(function(){const o=document.getElementById('my-out');if(!o)return;
+function fix(){const els=o.querySelector('#my-els');if(!els||els.dataset.moved==='1')return;const cw=o.querySelector('.canvas-wrap');const sec=o.querySelector('h3.sec');if(!cw||!sec)return;
+const h=document.createElement('h3');h.className='sec';h.textContent='Your electives';sec.before(h);h.after(els);els.dataset.moved='1';}
+new MutationObserver(fix).observe(o,{childList:true,subtree:true});fix();})();
 let RH=[0,1,2,3,4,5].map(()=>(840-GT)/6);
 function rowTop(s){let y=GT;for(let i=1;i<s;i++)y+=RH[i-1];return y}
 function setRows(map){
