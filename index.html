@@ -321,6 +321,18 @@ header .wrap{position:relative}
 .slim-who b{color:var(--ink);font-weight:600}
 .slim-change{background:none;border:0;padding:6px 0;font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 </style>
+<style>
+/* Tabs: one tidy row at every width. Phones and small tablets get an app-style tab bar (icon above a short label). */
+.tabs{display:flex!important;flex-wrap:nowrap;gap:8px}
+.tab{flex:0 0 auto}
+@media (max-width:720px){
+  .tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .tab{flex-direction:column;justify-content:center;gap:4px;padding:8px 4px;min-height:58px;border-radius:14px;font-size:12.5px;line-height:1.15;text-align:center;white-space:nowrap}
+  .tab svg{display:block!important;width:18px;height:18px}
+  .tab .t-long{display:none}
+}
+@media (max-width:400px){.tab .t-my{display:none}.tab{font-size:12px}}
+</style>
 </head>
 <body>
 <div id="lock"><h2>Batch passcode</h2><p>This hub lists student names and electives. Enter the passcode shared in the batch group to open it.</p>
@@ -333,9 +345,9 @@ header .wrap{position:relative}
       <p>Batch 2025-27 &middot; 21 Dec 2026 to 7 Mar 2027 &middot; 19 electives</p>
     </div>
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" id="t-my" aria-selected="true" aria-controls="pane-my" data-tab="my"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>My Schedule</button>
+      <button class="tab" role="tab" id="t-my" aria-selected="true" aria-controls="pane-my" data-tab="my"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg><span><span class="t-my">My </span>Schedule</span></button>
       <button class="tab" role="tab" id="t-grp" aria-selected="false" aria-controls="pane-grp" data-tab="grp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14c3 0 5 2 5 5"/></svg>Group</button>
-      <button class="tab" role="tab" id="t-cal" aria-selected="false" aria-controls="pane-cal" data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Academic Calendar</button>
+      <button class="tab" role="tab" id="t-cal" aria-selected="false" aria-controls="pane-cal" data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><span class="t-long">Academic </span>Calendar</span></button>
       <button class="tab" role="tab" id="t-att" aria-selected="false" aria-controls="pane-att" data-tab="att"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Attendance</button>
     </div>
   </div>
